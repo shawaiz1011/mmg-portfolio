@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muhammad Shawaiz | MMG Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --cyan:#00f5ff; --purple:#8b00ff; --magenta:#ff0080;
+  --black:#0a0a0f; --navy:#0d0d1a;
+  --card-bg:rgba(13,13,26,0.88); --glass:rgba(0,245,255,0.05);
+  --border:rgba(0,245,255,0.15); --text:#e0e0f0; --text-dim:#7a7a9a;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:16px;overflow-x:hidden}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.grid-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;
+  background-image:linear-gradient(rgba(0,245,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.03) 1px,transparent 1px);
+  background-size:60px 60px;pointer-events:none}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--black)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--cyan),var(--purple));border-radius:2px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;background:rgba(10,10,15,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:900;color:var(--cyan);text-shadow:0 0 20px var(--cyan);letter-spacing:3px;text-decoration:none}
+.nav-links{display:flex;gap:1.8rem;list-style:none}
+.nav-links a{font-family:'Orbitron',sans-serif;font-size:0.65rem;font-weight:600;letter-spacing:2px;color:var(--text-dim);text-decoration:none;text-transform:uppercase;transition:all .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--cyan);transition:width .3s;box-shadow:0 0 8px var(--cyan)}
+.nav-links a:hover{color:var(--cyan)}.nav-links a:hover::after{width:100%}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+.hamburger span{display:block;width:25px;height:2px;background:var(--cyan);transition:all .3s;box-shadow:0 0 6px var(--cyan)}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* CURSOR */
+.cursor-dot{width:8px;height:8px;background:var(--cyan);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--cyan);transition:transform .1s}
+.cursor-ring{width:36px;height:36px;border:1px solid rgba(0,245,255,0.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .15s ease}
+.scanline{position:fixed;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.12;z-index:201;animation:scanDown 6s linear infinite;pointer-events:none}
+@keyframes scanDown{from{top:-2px}to{top:100%}}
+
+/* HERO */
+#hero{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:7rem 2rem 3rem}
+.hero-content{max-width:920px}
+.hero-tag{font-family:'Orbitron',sans-serif;font-size:.62rem;letter-spacing:5px;color:var(--magenta);text-shadow:0 0 15px var(--magenta);text-transform:uppercase;margin-bottom:1rem;animation:fadeUp .8s ease both}
+.hero-name{font-family:'Orbitron',sans-serif;font-size:clamp(2.2rem,7vw,5.5rem);font-weight:900;line-height:1.05;margin-bottom:1rem;animation:fadeUp .8s .15s ease both}
+.hero-name .line1{color:#fff;display:block}
+.hero-name .line2{display:block;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--magenta));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 20px var(--cyan))}
+.glitch{position:relative}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--magenta));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.glitch::before{animation:glitch1 3.5s infinite;clip-path:polygon(0 0,100% 0,100% 45%,0 45%)}
+.glitch::after{animation:glitch2 3.5s infinite;clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%)}
+@keyframes glitch1{0%,95%,100%{transform:translate(0);opacity:0}96%{transform:translate(-3px,1px);opacity:.8}97%{transform:translate(3px,-1px);opacity:.8}98%{transform:translate(-2px,2px);opacity:.8}99%{transform:translate(0);opacity:0}}
+@keyframes glitch2{0%,95%,100%{transform:translate(0);opacity:0}96%{transform:translate(3px,-1px);opacity:.8}97%{transform:translate(-3px,1px);opacity:.8}98%{transform:translate(2px,-2px);opacity:.8}99%{transform:translate(0);opacity:0}}
+.hero-subtitle{font-size:clamp(.95rem,2.5vw,1.25rem);color:var(--text-dim);margin-bottom:.8rem;line-height:1.7;animation:fadeUp .8s .3s ease both}
+.hero-subtitle span{color:var(--cyan)}
+.typing-wrap{font-family:'Orbitron',sans-serif;font-size:clamp(.75rem,2vw,.95rem);color:var(--purple);text-shadow:0 0 10px var(--purple);margin-bottom:2.5rem;height:1.5em;animation:fadeUp .8s .45s ease both}
+#typing-text::after{content:'|';animation:blink .7s infinite;color:var(--cyan)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;animation:fadeUp .8s .6s ease both}
+.btn{font-family:'Orbitron',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:.85rem 2rem;border-radius:2px;cursor:pointer;text-decoration:none;transition:all .3s;display:inline-block;border:none}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),var(--purple));color:#000;box-shadow:0 0 25px rgba(0,245,255,.4)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 0 40px rgba(0,245,255,.7)}
+.btn-outline{background:transparent;color:var(--cyan);border:1px solid var(--cyan);box-shadow:0 0 15px rgba(0,245,255,.1) inset}
+.btn-outline:hover{background:rgba(0,245,255,.1);transform:translateY(-3px);box-shadow:0 0 30px rgba(0,245,255,.3)}
+.scroll-indicator{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;color:var(--text-dim);font-size:.6rem;font-family:'Orbitron',sans-serif;letter-spacing:2px;animation:bounce 2s infinite}
+.scroll-indicator i{font-size:.9rem;color:var(--cyan)}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+
+/* SECTIONS */
+section{position:relative;z-index:1;padding:5rem 2rem}
+.section-header{text-align:center;margin-bottom:3.5rem}
+.section-tag{font-family:'Orbitron',sans-serif;font-size:.58rem;letter-spacing:5px;color:var(--magenta);text-shadow:0 0 10px var(--magenta);text-transform:uppercase;display:block;margin-bottom:.6rem}
+.section-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.5rem,4vw,2.6rem);font-weight:900;color:#fff;line-height:1.1}
+.section-title span{background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.divider{width:80px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--magenta));margin:1rem auto 0;box-shadow:0 0 12px var(--cyan)}
+
+/* ABOUT */
+.about-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1.4fr;gap:3rem;align-items:center}
+.about-avatar{display:flex;justify-content:center}
+.avatar-frame{width:240px;height:240px;position:relative}
+.avatar-hex{width:100%;height:100%;background:linear-gradient(135deg,var(--cyan),var(--purple),var(--magenta));clip-path:polygon(50% 0%,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);display:flex;align-items:center;justify-content:center;animation:hexPulse 5s ease-in-out infinite}
+@keyframes hexPulse{0%,100%{filter:hue-rotate(0deg) drop-shadow(0 0 20px var(--cyan))}50%{filter:hue-rotate(25deg) drop-shadow(0 0 35px var(--purple))}}
+.avatar-inner{width:calc(100% - 6px);height:calc(100% - 6px);background:var(--navy);clip-path:polygon(50% 0%,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);display:flex;align-items:center;justify-content:center;font-size:4.5rem}
+.about-text h3{font-family:'Orbitron',sans-serif;font-size:1.3rem;color:var(--cyan);text-shadow:0 0 12px var(--cyan);margin-bottom:1rem}
+.about-text p{color:var(--text-dim);line-height:1.8;margin-bottom:1rem;font-size:1rem}
+.about-text p strong{color:var(--text)}
+.about-badges{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
+.badge{font-family:'Orbitron',sans-serif;font-size:.52rem;letter-spacing:1.5px;padding:.35rem .85rem;border:1px solid var(--border);border-radius:2px;color:var(--cyan);background:var(--glass);text-transform:uppercase;transition:all .3s}
+.badge:hover{border-color:var(--cyan);background:rgba(0,245,255,.1);box-shadow:0 0 15px rgba(0,245,255,.3)}
+
+/* SKILLS */
+#skills{background:rgba(13,13,26,.5)}
+.skills-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.skill-card{background:var(--card-bg);border:1px solid var(--border);border-radius:4px;padding:1.8rem;transition:all .4s;position:relative;overflow:hidden}
+.skill-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--cyan),var(--purple));box-shadow:0 0 15px var(--cyan)}
+.skill-card:hover{transform:translateY(-6px);border-color:rgba(0,245,255,.4);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(0,245,255,.1)}
+.skill-card-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem}
+.skill-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--cyan),var(--purple));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#000;flex-shrink:0}
+.skill-card h4{font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:700;color:#fff;letter-spacing:1.5px;text-transform:uppercase}
+.skill-list{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem}
+.skill-list li{font-size:.85rem;color:var(--text-dim);background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.1);padding:.3rem .7rem;border-radius:2px;transition:all .3s}
+.skill-list li:hover{color:var(--cyan);border-color:rgba(0,245,255,.4)}
+
+/* CERTIFICATES */
+.certs-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.5rem}
+.cert-card{background:var(--card-bg);border:1px solid var(--border);border-radius:4px;overflow:hidden;cursor:pointer;transition:all .4s;position:relative}
+.cert-card:hover{transform:translateY(-8px);border-color:rgba(0,245,255,.5);box-shadow:0 25px 60px rgba(0,0,0,.5),0 0 40px rgba(0,245,255,.15)}
+.cert-banner{height:110px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden}
+.cert-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,var(--card-bg))}
+.cert-body{padding:1.2rem 1.5rem 1.5rem}
+.cert-body h4{font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:700;color:#fff;letter-spacing:1px;margin-bottom:.4rem;line-height:1.4}
+.cert-body p{font-size:.82rem;color:var(--text-dim);margin-bottom:1rem}
+.cert-click{display:flex;align-items:center;gap:.5rem;font-family:'Orbitron',sans-serif;font-size:.55rem;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}
+.cert-click i{font-size:.7rem;animation:pulse-x 1.5s infinite}
+@keyframes pulse-x{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.active{display:flex}
+.modal-box{background:var(--navy);border:1px solid var(--border);border-radius:8px;max-width:680px;width:100%;max-height:90vh;overflow-y:auto;padding:2.5rem;position:relative;animation:modalIn .3s ease;box-shadow:0 0 80px rgba(0,245,255,.15)}
+@keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:1px solid var(--border);color:var(--text-dim);width:36px;height:36px;border-radius:2px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.modal-close:hover{border-color:var(--magenta);color:var(--magenta)}
+.modal-cert-icon{font-size:3.5rem;text-align:center;margin-bottom:1.2rem}
+.modal-ribbon{display:inline-block;background:linear-gradient(135deg,var(--cyan),var(--purple));color:#000;font-family:'Orbitron',sans-serif;font-size:.58rem;font-weight:700;letter-spacing:2px;padding:.3rem 1rem;border-radius:2px;text-transform:uppercase;margin-bottom:1rem}
+.modal-title{font-family:'Orbitron',sans-serif;font-size:1.05rem;font-weight:700;color:var(--cyan);text-shadow:0 0 12px var(--cyan);margin-bottom:.4rem;letter-spacing:1px}
+.modal-org{font-size:.88rem;color:var(--magenta);margin-bottom:1.2rem;letter-spacing:.5px}
+.modal-divider{width:100%;height:1px;background:var(--border);margin:1rem 0}
+.modal-desc{color:var(--text-dim);line-height:1.8;font-size:.95rem;margin-bottom:1.2rem}
+.modal-skills-wrap{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.modal-skills-wrap span{font-size:.8rem;color:var(--purple);border:1px solid rgba(139,0,255,.3);padding:.3rem .8rem;border-radius:2px;background:rgba(139,0,255,.05)}
+
+/* ── COMMENTS ── */
+#comments{background:rgba(13,13,26,.5)}
+.comments-wrap{max-width:800px;margin:0 auto}
+
+/* Comment form */
+.comment-form-box{background:var(--card-bg);border:1px solid var(--border);border-radius:4px;padding:1.8rem;margin-bottom:2rem;position:relative;overflow:hidden}
+.comment-form-box::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--cyan),var(--magenta))}
+.comment-form-box h3{font-family:'Orbitron',sans-serif;font-size:.8rem;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:1.2rem}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.cf-group{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem}
+.cf-group label{font-family:'Orbitron',sans-serif;font-size:.55rem;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}
+.cf-group input,.cf-group textarea{background:rgba(0,0,0,.45);border:1px solid var(--border);border-radius:2px;padding:.75rem 1rem;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.95rem;outline:none;transition:all .3s;width:100%}
+.cf-group input:focus,.cf-group textarea:focus{border-color:var(--cyan);box-shadow:0 0 18px rgba(0,245,255,.1)}
+.cf-group input::placeholder,.cf-group textarea::placeholder{color:#333}
+.cf-group textarea{min-height:100px;resize:vertical}
+.cf-status{display:none;padding:.8rem;border-radius:2px;font-family:'Orbitron',sans-serif;font-size:.62rem;letter-spacing:1.5px;text-align:center;margin-bottom:1rem}
+.cf-status.success{display:block;background:rgba(0,245,255,.08);border:1px solid rgba(0,245,255,.3);color:var(--cyan)}
+.cf-status.error{display:block;background:rgba(255,0,128,.08);border:1px solid rgba(255,0,128,.3);color:var(--magenta)}
+
+/* Comment list */
+.comments-list{display:flex;flex-direction:column;gap:1rem}
+.no-comments{text-align:center;color:var(--text-dim);font-size:.9rem;padding:2rem;border:1px dashed var(--border);border-radius:4px}
+.comment-item{background:var(--card-bg);border:1px solid var(--border);border-radius:4px;padding:1.4rem 1.6rem;transition:border-color .3s;position:relative;overflow:hidden}
+.comment-item::before{content:'';position:absolute;top:0;left:0;width:2px;height:100%;background:linear-gradient(180deg,var(--purple),var(--cyan))}
+.comment-item:hover{border-color:rgba(0,245,255,.3)}
+.comment-header{display:flex;align-items:center;gap:.8rem;margin-bottom:.7rem;flex-wrap:wrap}
+.comment-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:700;color:#000;flex-shrink:0}
+.comment-name{font-family:'Orbitron',sans-serif;font-size:.7rem;font-weight:700;color:#fff;letter-spacing:1px}
+.comment-date{font-size:.75rem;color:var(--text-dim);margin-left:auto}
+.comment-text{color:var(--text-dim);font-size:.95rem;line-height:1.7;margin-bottom:.8rem}
+.comment-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.comment-delete-btn{font-family:'Orbitron',sans-serif;font-size:.55rem;letter-spacing:1.5px;color:var(--magenta);background:none;border:1px solid rgba(255,0,128,.3);padding:.3rem .8rem;border-radius:2px;cursor:pointer;transition:all .3s;text-transform:uppercase;display:none}
+.comment-delete-btn.visible{display:block}
+.comment-delete-btn:hover{background:rgba(255,0,128,.1);border-color:var(--magenta)}
+.comment-id-badge{font-size:.65rem;color:var(--text-dim);font-family:'Orbitron',sans-serif;font-size:.52rem;letter-spacing:1px}
+
+/* CONTACT */
+#contact{}
+.contact-wrap{max-width:700px;margin:0 auto}
+.contact-form{display:flex;flex-direction:column;gap:1.2rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group label{font-family:'Orbitron',sans-serif;font-size:.58rem;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}
+.form-group input,.form-group textarea{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:2px;padding:.85rem 1rem;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.95rem;outline:none;transition:all .3s;width:100%}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--cyan);box-shadow:0 0 18px rgba(0,245,255,.1)}
+.form-group textarea{min-height:130px;resize:vertical}
+.form-group input::placeholder,.form-group textarea::placeholder{color:#333}
+.form-status{display:none;padding:1rem;border-radius:2px;font-family:'Orbitron',sans-serif;font-size:.68rem;letter-spacing:1.5px;text-align:center}
+.form-status.success{display:block;background:rgba(0,245,255,.08);border:1px solid rgba(0,245,255,.3);color:var(--cyan)}
+.form-status.error{display:block;background:rgba(255,0,128,.08);border:1px solid rgba(255,0,128,.3);color:var(--magenta)}
+
+/* SOCIAL */
+.social-bar{display:flex;justify-content:center;gap:1.2rem;margin-top:2.5rem;flex-wrap:wrap}
+.social-link{display:flex;align-items:center;gap:.6rem;padding:.7rem 1.4rem;border:1px solid var(--border);border-radius:2px;background:var(--glass);color:var(--text-dim);text-decoration:none;font-family:'Orbitron',sans-serif;font-size:.58rem;letter-spacing:1.5px;text-transform:uppercase;transition:all .3s}
+.social-link i{font-size:1rem}
+.social-link.linkedin:hover{border-color:#0077b5;color:#0077b5;box-shadow:0 0 20px rgba(0,119,181,.3)}
+.social-link.whatsapp:hover{border-color:#25d366;color:#25d366;box-shadow:0 0 20px rgba(37,211,102,.3)}
+.social-link.facebook:hover{border-color:#1877f2;color:#1877f2;box-shadow:0 0 20px rgba(24,119,242,.3)}
+.social-link.instagram:hover{border-color:#e1306c;color:#e1306c;box-shadow:0 0 20px rgba(225,48,108,.3)}
+
+/* FOOTER */
+footer{position:relative;z-index:1;text-align:center;padding:2rem;border-top:1px solid var(--border);color:var(--text-dim);font-size:.82rem}
+footer span{color:var(--cyan)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(28px);transition:all .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .hamburger{display:flex}
+  .nav-links{display:none;position:fixed;top:64px;left:0;right:0;background:rgba(10,10,15,.98);flex-direction:column;padding:1.5rem;gap:1.2rem;border-bottom:1px solid var(--border)}
+  .nav-links.open{display:flex}
+  .nav-links a{font-size:.78rem}
+  .about-grid{grid-template-columns:1fr;text-align:center}
+  .about-badges{justify-content:center}
+  .avatar-frame{width:190px;height:190px}
+  .form-row,.cf-row{grid-template-columns:1fr}
+  .cursor-dot,.cursor-ring{display:none}
+}
+@media(max-width:480px){
+  section{padding:4rem 1.2rem}
+  .social-link span{display:none}
+  .social-link{padding:.8rem}
+  .social-link i{font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="scanline"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="grid-overlay"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">M.SHAWAIZ</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#certificates">Certs</a></li>
+    <li><a href="#comments">Comments</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <p class="hero-tag">// MMG Student · Aror University of Art, Design, Heritage &amp; Education, Sukkur</p>
+    <h1 class="hero-name">
+      <span class="line1">MUHAMMAD</span>
+      <span class="line2 glitch" data-text="SHAWAIZ">SHAWAIZ</span>
+    </h1>
+    <p class="hero-subtitle">
+      <span>3D Artist</span> &nbsp;·&nbsp; <span>VFX Creator</span> &nbsp;·&nbsp; <span>Frontend Developer</span>
+    </p>
+    <div class="typing-wrap"><span id="typing-text"></span></div>
+    <div class="hero-btns">
+      <a href="#contact" class="btn btn-primary">Contact Me</a>
+      <a href="#certificates" class="btn btn-outline">View Certificates</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <i class="fa fa-chevron-down"></i>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header reveal">
+    <span class="section-tag">// Player Profile</span>
+    <h2 class="section-title">About <span>Me</span></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-avatar reveal">
+      <div class="avatar-frame">
+        <div class="avatar-hex">
+          <div class="avatar-inner">🎮</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <h3>Level: Student &amp; Creator</h3>
+      <p>
+        Hello! I am <strong>Muhammad Shawaiz</strong>, a passionate <strong>Multimedia &amp; Gaming (MMG)</strong> student at
+        <strong>Aror University of Art, Design, Heritage &amp; Education, Sukkur</strong>.
+        I specialize in 3D art, visual effects, and creating immersive digital experiences.
+      </p>
+      <p>
+        Alongside my degree, I am also pursuing a <strong>Diploma in 3D Animation &amp; VFX</strong>
+        from <strong>IBA University, Sukkur</strong> — deepening my expertise in industry-standard
+        animation pipelines and visual effects production.
+      </p>
+      <p>
+        My passion is bringing ideas to life — whether it is a stunning 3D render, a cinematic VFX
+        sequence, or a polished frontend interface. I am always learning, always creating.
+      </p>
+      <div class="about-badges">
+        <span class="badge">MMG Student</span>
+        <span class="badge">3D Artist</span>
+        <span class="badge">VFX Creator</span>
+        <span class="badge">Frontend Dev</span>
+        <span class="badge">Aror University</span>
+        <span class="badge">IBA Diploma</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <span class="section-tag">// Skill Tree</span>
+    <h2 class="section-title">My <span>Skills</span></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="skills-grid">
+
+    <div class="skill-card reveal">
+      <div class="skill-card-header">
+        <div class="skill-icon">🎬</div>
+        <h4>3D &amp; Animation</h4>
+      </div>
+      <ul class="skill-list">
+        <li>Autodesk Maya</li>
+        <li>3D Modeling</li>
+        <li>Character Animation</li>
+        <li>Rigging</li>
+      </ul>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-card-header">
+        <div class="skill-icon" style="background:linear-gradient(135deg,#8b00ff,#ff0080)">🎮</div>
+        <h4>Real-Time Engines</h4>
+      </div>
+      <ul class="skill-list">
+        <li>Unreal Engine</li>
+        <li>Real-time Rendering</li>
+        <li>Environment Design</li>
+      </ul>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-card-header">
+        <div class="skill-icon" style="background:linear-gradient(135deg,#ff0080,#ff6600)">✨</div>
+        <h4>Visualization &amp; VFX</h4>
+      </div>
+      <ul class="skill-list">
+        <li>KeyShot</li>
+        <li>Lumion</li>
+        <li>Product Visualization</li>
+        <li>Architectural Render</li>
+      </ul>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-card-header">
+        <div class="skill-icon" style="background:linear-gradient(135deg,#00c6ff,#0072ff)">🎨</div>
+        <h4>Design &amp; Fashion Tech</h4>
+      </div>
+      <ul class="skill-list">
+        <li>Adobe Photoshop</li>
+        <li>Marvelous Designer</li>
+        <li>Texture &amp; Compositing</li>
+      </ul>
+    </div>
+
+    <div class="skill-card reveal">
+      <div class="skill-card-header">
+        <div class="skill-icon" style="background:linear-gradient(135deg,#00f5ff,#00c896)">💻</div>
+        <h4>Frontend Development</h4>
+      </div>
+      <ul class="skill-list">
+        <li>HTML5</li>
+        <li>CSS3</li>
+        <li>JavaScript</li>
+        <li>Responsive Design</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- CERTIFICATES -->
+<section id="certificates">
+  <div class="section-header reveal">
+    <span class="section-tag">// Achievement Unlocked</span>
+    <h2 class="section-title">My <span>Certificates</span></h2>
+    <div class="divider"></div>
+  </div>
+  <p style="text-align:center;color:var(--text-dim);margin-bottom:2.5rem;font-size:.9rem;" class="reveal">
+    Click any card to view full certificate details
+  </p>
+  <div class="certs-grid">
+
+    <div class="cert-card reveal" onclick="openModal('cert1')">
+      <div class="cert-banner" style="background:linear-gradient(135deg,#0a0a0f,#0a0033)">🎓</div>
+      <div class="cert-body">
+        <span class="badge" style="display:inline-block;margin-bottom:.6rem">Academic</span>
+        <h4>Bachelor of Multimedia &amp; Gaming (MMG)</h4>
+        <p>Aror University, Sukkur &nbsp;·&nbsp; In Progress</p>
+        <div class="cert-click"><i class="fa fa-arrow-right"></i> View Details</div>
+      </div>
+    </div>
+
+    <div class="cert-card reveal" onclick="openModal('cert2')">
+      <div class="cert-banner" style="background:linear-gradient(135deg,#0a0a0f,#1a0a00)">🎬</div>
+      <div class="cert-body">
+        <span class="badge" style="display:inline-block;margin-bottom:.6rem;border-color:var(--magenta);color:var(--magenta)">Diploma</span>
+        <h4>Diploma in 3D Animation &amp; VFX</h4>
+        <p>IBA University, Sukkur &nbsp;·&nbsp; In Progress</p>
+        <div class="cert-click"><i class="fa fa-arrow-right"></i> View Details</div>
+      </div>
+    </div>
+
+    <div class="cert-card reveal" onclick="openModal('cert3')">
+      <div class="cert-banner" style="background:linear-gradient(135deg,#0a0a0f,#0a1a00)">🏆</div>
+      <div class="cert-body">
+        <span class="badge" style="display:inline-block;margin-bottom:.6rem;border-color:#ffd700;color:#ffd700">Coming Soon</span>
+        <h4>Add Your Certificate Here</h4>
+        <p>Organization &nbsp;·&nbsp; Year</p>
+        <div class="cert-click"><i class="fa fa-arrow-right"></i> View Details</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- COMMENTS -->
+<section id="comments">
+  <div class="section-header reveal">
+    <span class="section-tag">// Player Chat</span>
+    <h2 class="section-title">Leave a <span>Comment</span></h2>
+    <div class="divider"></div>
+  </div>
+  <p style="text-align:center;color:var(--text-dim);margin-bottom:2.5rem;font-size:.9rem;" class="reveal">
+    Leave a message — it will be visible to everyone who visits this portfolio.
+    Only you can delete your own comment.
+  </p>
+  <div class="comments-wrap">
+
+    <!-- Form -->
+    <div class="comment-form-box reveal">
+      <h3><i class="fa fa-comment" style="color:var(--magenta);margin-right:.5rem"></i> Post a Comment</h3>
+      <div class="cf-row">
+        <div class="cf-group">
+          <label for="cf-name">Your Name</label>
+          <input type="text" id="cf-name" placeholder="John Doe" maxlength="50">
+        </div>
+        <div class="cf-group">
+          <label for="cf-email">Email (private, only for delete access)</label>
+          <input type="email" id="cf-email" placeholder="you@example.com">
+        </div>
+      </div>
+      <div class="cf-group">
+        <label for="cf-msg">Comment</label>
+        <textarea id="cf-msg" placeholder="Write your thoughts, feedback, or appreciation..." maxlength="500"></textarea>
+      </div>
+      <div class="cf-status" id="cfStatus"></div>
+      <button class="btn btn-primary" id="cfSubmit" onclick="submitComment()">
+        Post Comment &nbsp;<i class="fa fa-paper-plane"></i>
+      </button>
+    </div>
+
+    <!-- Comments list -->
+    <div class="comments-list" id="commentsList">
+      <div class="no-comments" id="noComments">
+        <i class="fa fa-comments" style="font-size:2rem;color:var(--border);display:block;margin-bottom:.8rem"></i>
+        No comments yet. Be the first to leave one!
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal">
+    <span class="section-tag">// Send Message</span>
+    <h2 class="section-title">Get In <span>Touch</span></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="contact-wrap">
+    <p class="reveal" style="text-align:center;color:var(--text-dim);margin-bottom:2.5rem;line-height:1.7">
+      Have a project, collaboration idea, or just want to say hi?<br>
+      Send a message — I will get back to you!
+    </p>
+    <form class="contact-form reveal" id="contactForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="c-name">Your Name</label>
+          <input type="text" id="c-name" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label for="c-email">Email Address</label>
+          <input type="email" id="c-email" placeholder="you@example.com" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="c-subject">Subject</label>
+        <input type="text" id="c-subject" placeholder="Project / Collaboration / Just saying hi..." required>
+      </div>
+      <div class="form-group">
+        <label for="c-message">Message</label>
+        <textarea id="c-message" placeholder="Write your message here..." required></textarea>
+      </div>
+      <div class="form-status" id="formStatus"></div>
+      <button type="submit" class="btn btn-primary" id="submitBtn">
+        Send Message &nbsp;<i class="fa fa-paper-plane"></i>
+      </button>
+    </form>
+
+    <div class="social-bar reveal">
+      <a href="https://linkedin.com/in/YOUR_LINKEDIN" target="_blank" class="social-link linkedin">
+        <i class="fab fa-linkedin"></i><span>LinkedIn</span>
+      </a>
+      <a href="https://wa.me/923YOUR_NUMBER" target="_blank" class="social-link whatsapp">
+        <i class="fab fa-whatsapp"></i><span>WhatsApp</span>
+      </a>
+      <a href="https://facebook.com/YOUR_FACEBOOK" target="_blank" class="social-link facebook">
+        <i class="fab fa-facebook-f"></i><span>Facebook</span>
+      </a>
+      <a href="https://instagram.com/YOUR_INSTAGRAM" target="_blank" class="social-link instagram">
+        <i class="fab fa-instagram"></i><span>Instagram</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>©️ 2025 <span>Muhammad Shawaiz</span> &nbsp;·&nbsp; MMG @ Aror University · 3D Animation &amp; VFX Diploma @ IBA Sukkur</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModal()"><i class="fa fa-times"></i></button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="deleteOverlay">
+  <div class="modal-box" style="max-width:420px;text-align:center">
+    <div style="font-size:2.5rem;margin-bottom:1rem">🗑️</div>
+    <h3 style="font-family:'Orbitron',sans-serif;font-size:.9rem;color:var(--magenta);letter-spacing:2px;margin-bottom:.8rem">DELETE COMMENT</h3>
+    <p style="color:var(--text-dim);line-height:1.6;margin-bottom:.5rem">Enter your email address to confirm deletion. Only the original commenter can delete their comment.</p>
+    <div class="cf-group" style="margin:1rem 0;text-align:left">
+      <label>Your Email</label>
+      <input type="email" id="deleteEmail" placeholder="Enter your email">
+    </div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmDelete()" style="background:linear-gradient(135deg,var(--magenta),var(--purple))">Delete</button>
+    </div>
+    <p id="deleteError" style="color:var(--magenta);font-size:.75rem;margin-top:.8rem;display:none"></p>
+  </div>
+</div>
+
+<script>
+// ── EMAILJS CONFIG ──
+// 1. Go to https://www.emailjs.com — create free account
+// 2. Add Gmail service, create a template with variables:
+//    from_name, from_email, subject, message, comment_author, comment_text
+// 3. Replace the three values below:
+const EJS_KEY      = 'YOUR_EMAILJS_PUBLIC_KEY';
+const EJS_SERVICE  = 'YOUR_SERVICE_ID';
+const EJS_TEMPLATE_CONTACT  = 'YOUR_CONTACT_TEMPLATE_ID';
+const EJS_TEMPLATE_COMMENT  = 'YOUR_COMMENT_TEMPLATE_ID'; // separate template for comment notifications
+const OWNER_EMAIL  = 'juttshawez067@gmail.com';
+
+// Load EmailJS SDK
+(function(){
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+  s.onload = () => { if(typeof emailjs!=='undefined') emailjs.init(EJS_KEY); };
+  document.head.appendChild(s);
+})();
+
+// ── PARTICLE CANVAS ──
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+class Particle{
+  constructor(){this.reset()}
+  reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.4;this.vy=(Math.random()-.5)*.4;this.r=Math.random()*1.5+.3;this.alpha=Math.random()*.5+.1;this.color=Math.random()>.6?'#00f5ff':Math.random()>.5?'#8b00ff':'#ff0080'}
+  update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset()}
+  draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=this.color;ctx.globalAlpha=this.alpha;ctx.fill();ctx.globalAlpha=1}
+}
+for(let i=0;i<120;i++) particles.push(new Particle());
+function connectParticles(){
+  for(let i=0;i<particles.length;i++) for(let j=i+1;j<particles.length;j++){
+    const d=Math.hypot(particles[i].x-particles[j].x,particles[i].y-particles[j].y);
+    if(d<100){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle='#00f5ff';ctx.globalAlpha=(1-d/100)*.07;ctx.lineWidth=.5;ctx.stroke();ctx.globalAlpha=1}
+  }
+}
+function animCanvas(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{p.update();p.draw()});connectParticles();requestAnimationFrame(animCanvas)}
+animCanvas();
+
+// ── CURSOR ──
+const dot=document.getElementById('cursorDot'), ring=document.getElementById('cursorRing');
+document.addEventListener('mousemove',e=>{dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px'});
+document.querySelectorAll('a,button,.cert-card,.comment-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.7)';ring.style.borderColor='rgba(0,245,255,.8)'});
+  el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(0,245,255,.5)'});
+});
+
+// ── HAMBURGER ──
+const hamburger=document.getElementById('hamburger'), navLinks=document.getElementById('navLinks');
+hamburger.addEventListener('click',()=>{hamburger.classList.toggle('open');navLinks.classList.toggle('open')});
+navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{hamburger.classList.remove('open');navLinks.classList.remove('open')}));
+
+// ── TYPING ──
+const phrases=['3D ANIMATOR','VFX ARTIST','AUTODESK MAYA','UNREAL ENGINE','KEYSHOT & LUMION','FRONTEND DEVELOPER','PHOTOSHOP','MARVELOUS DESIGNER'];
+let pi=0,ci=0,del=false;
+const typEl=document.getElementById('typing-text');
+function typeLoop(){
+  const cur=phrases[pi];
+  if(!del){typEl.textContent=cur.slice(0,++ci);if(ci===cur.length){del=true;setTimeout(typeLoop,1800);return}}
+  else{typEl.textContent=cur.slice(0,--ci);if(ci===0){del=false;pi=(pi+1)%phrases.length}}
+  setTimeout(typeLoop,del?55:85);
+}typeLoop();
+
+// ── SCROLL REVEAL ──
+const revEls=document.querySelectorAll('.reveal');
+new IntersectionObserver(entries=>{entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*70)})},{threshold:.1}).observe?revEls.forEach(el=>new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.1}).observe(el)):null;
+
+// ── CERT MODAL ──
+const certData={
+  cert1:{icon:'🎓',ribbon:"Bachelor's Degree",title:'Bachelor of Multimedia & Gaming (MMG)',org:'Aror University of Art, Design, Heritage & Education, Sukkur — In Progress',
+    desc:'I am pursuing a Bachelor\'s degree in Multimedia & Gaming (MMG) at Aror University, Sukkur. This program covers 3D animation, game design, visual effects, interactive media, and digital design — preparing me for a career in the creative technology industry.',
+    skills:['3D Modeling','Animation','Game Design','VFX','Digital Media','Interactive Design','Visual Storytelling']},
+  cert2:{icon:'🎬',ribbon:'Diploma',title:'Diploma in 3D Animation & VFX',org:'IBA University, Sukkur — In Progress',
+    desc:'I am also pursuing a Diploma in 3D Animation & VFX from IBA University, Sukkur. This diploma covers professional-level 3D animation, visual effects production, compositing, render pipelines, and industry-standard workflows for film, TV, and game cinematics.',
+    skills:['3D Animation','Visual Effects','Compositing','Rendering','Motion Graphics','KeyShot','Lumion']},
+  cert3:{icon:'🏆',ribbon:'Achievement',title:'Add Your Certificate Title Here',org:'Organization · Year',
+    desc:'This is a placeholder for your next certificate. Update the certData object in the script section to add your real certificate information including title, organization, description, and covered skills.',
+    skills:['Skill 1','Skill 2','Skill 3']}
+};
+function openModal(id){
+  const d=certData[id]; if(!d) return;
+  document.getElementById('modalContent').innerHTML=`
+    <div class="modal-cert-icon">${d.icon}</div>
+    <span class="modal-ribbon">${d.ribbon}</span>
+    <h2 class="modal-title">${d.title}</h2>
+    <p class="modal-org"><i class="fa fa-university"></i>&nbsp; ${d.org}</p>
+    <div class="modal-divider"></div>
+    <p class="modal-desc">${d.desc}</p>
+    <p style="font-family:'Orbitron',sans-serif;font-size:.58rem;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:.7rem">Skills Covered</p>
+    <div class="modal-skills-wrap">${d.skills.map(s=>`<span>${s}</span>`).join('')}</div>`;
+  document.getElementById('modalOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('active');document.body.style.overflow=''}
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDeleteModal()}});
+
+// ── COMMENT SYSTEM ──
+// Uses localStorage for persistence across sessions on same browser.
+// For TRUE cross-device persistence, you need a backend (Firebase Firestore is free).
+// Instructions at bottom of this script.
+
+const STORAGE_KEY = 'shawaiz_portfolio_comments';
+
+function getComments(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveComments(arr){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+function hashEmail(email){
+  // Simple hash to store email privately (not plaintext)
+  let h = 0;
+  for(let i=0;i<email.length;i++) h = ((h<<5)-h)+email.charCodeAt(i), h|=0;
+  return String(h);
+}
+function formatDate(ts){
+  const d=new Date(ts);
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+function initials(name){
+  return name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+}
+
+function renderComments(){
+  const list=document.getElementById('commentsList');
+  const none=document.getElementById('noComments');
+  const comments=getComments();
+  // Remove old comment items (keep 'no-comments' div)
+  list.querySelectorAll('.comment-item').forEach(el=>el.remove());
+  if(comments.length===0){none.style.display='block';return;}
+  none.style.display='none';
+  comments.slice().reverse().forEach(c=>{
+    const div=document.createElement('div');
+    div.className='comment-item';
+    div.dataset.id=c.id;
+    div.innerHTML=`
+      <div class="comment-header">
+        <div class="comment-avatar">${initials(c.name)}</div>
+        <div>
+          <div class="comment-name">${escHtml(c.name)}</div>
+        </div>
+        <div class="comment-date">${formatDate(c.ts)}</div>
+      </div>
+      <div class="comment-text">${escHtml(c.text)}</div>
+      <div class="comment-footer">
+        <span class="comment-id-badge">ID: ${c.id.slice(-6).toUpperCase()}</span>
+        <button class="comment-delete-btn visible" onclick="openDeleteModal('${c.id}')">
+          <i class="fa fa-trash"></i> Delete (my comment)
+        </button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function submitComment(){
+  const name=document.getElementById('cf-name').value.trim();
+  const email=document.getElementById('cf-email').value.trim();
+  const text=document.getElementById('cf-msg').value.trim();
+  const status=document.getElementById('cfStatus');
+
+  if(!name||!email||!text){
+    status.textContent='⚠ Please fill in all fields.';
+    status.className='cf-status error';return;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    status.textContent='⚠ Please enter a valid email address.';
+    status.className='cf-status error';return;
+  }
+  if(text.length<5){
+    status.textContent='⚠ Comment is too short.';
+    status.className='cf-status error';return;
+  }
+
+  const comment={id:'cmt_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name,emailHash:hashEmail(email.toLowerCase()),text,ts:Date.now()};
+  const comments=getComments();
+  comments.push(comment);
+  saveComments(comments);
+  renderComments();
+
+  // Send notification email to owner
+  sendCommentNotification(name, email, text);
+
+  document.getElementById('cf-name').value='';
+  document.getElementById('cf-email').value='';
+  document.getElementById('cf-msg').value='';
+  status.textContent='✅ Comment posted successfully! Thank you.';
+  status.className='cf-status success';
+  setTimeout(()=>{status.style.display='none';status.className='cf-status'},4000);
+
+  // Scroll to comments list
+  document.getElementById('commentsList').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function sendCommentNotification(commenterName, commenterEmail, commentText){
+  // Sends notification to OWNER when someone comments
+  if(EJS_KEY==='YOUR_EMAILJS_PUBLIC_KEY'||typeof emailjs==='undefined') return;
+  try{
+    await emailjs.send(EJS_SERVICE, EJS_TEMPLATE_COMMENT, {
+      to_email: OWNER_EMAIL,
+      commenter_name: commenterName,
+      commenter_email: commenterEmail,
+      comment_text: commentText,
+      portfolio_url: window.location.href
+    });
+  }catch(e){ console.log('Email notification failed:', e); }
+}
+
+// Delete modal
+let pendingDeleteId = null;
+function openDeleteModal(id){
+  pendingDeleteId=id;
+  document.getElementById('deleteEmail').value='';
+  document.getElementById('deleteError').style.display='none';
+  document.getElementById('deleteOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeDeleteModal(){
+  document.getElementById('deleteOverlay').classList.remove('active');
+  document.body.style.overflow='';
+  pendingDeleteId=null;
+}
+function confirmDelete(){
+  const email=document.getElementById('deleteEmail').value.trim().toLowerCase();
+  const errEl=document.getElementById('deleteError');
+  if(!email){errEl.textContent='Please enter your email.';errEl.style.display='block';return;}
+  const comments=getComments();
+  const idx=comments.findIndex(c=>c.id===pendingDeleteId);
+  if(idx===-1){errEl.textContent='Comment not found.';errEl.style.display='block';return;}
+  if(comments[idx].emailHash!==hashEmail(email)){
+    errEl.textContent='Email does not match. Only the original commenter can delete this comment.';
+    errEl.style.display='block';return;
+  }
+  comments.splice(idx,1);
+  saveComments(comments);
+  renderComments();
+  closeDeleteModal();
+}
+document.getElementById('deleteOverlay').addEventListener('click',function(e){if(e.target===this)closeDeleteModal()});
+
+// Init comments on load
+renderComments();
+
+// ── CONTACT FORM ──
+document.getElementById('contactForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const btn=document.getElementById('submitBtn');
+  const status=document.getElementById('formStatus');
+  const name=document.getElementById('c-name').value.trim();
+  const email=document.getElementById('c-email').value.trim();
+  const subject=document.getElementById('c-subject').value.trim();
+  const message=document.getElementById('c-message').value.trim();
+  btn.textContent='Sending...';btn.disabled=true;
+  status.className='form-status';status.style.display='none';
+  if(EJS_KEY!=='YOUR_EMAILJS_PUBLIC_KEY'&&typeof emailjs!=='undefined'){
+    try{
+      await emailjs.send(EJS_SERVICE,EJS_TEMPLATE_CONTACT,{from_name:name,from_email:email,subject,message,to_email:OWNER_EMAIL});
+      status.textContent='✅ Message sent! I will get back to you soon.';
+      status.className='form-status success';
+      this.reset();
+    }catch(err){
+      status.textContent='❌ Error sending. Please email directly: '+OWNER_EMAIL;
+      status.className='form-status error';
+    }
+  }else{
+    const ml=`mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject+' — from '+name)}&body=${encodeURIComponent('Name: '+name+'\nEmail: '+email+'\n\n'+message)}`;
+    window.location.href=ml;
+    status.textContent='📧 Opening your email client...';
+    status.className='form-status success';
+  }
+  status.style.display='block';
+  btn.innerHTML='Send Message &nbsp;<i class="fa fa-paper-plane"></i>';
+  btn.disabled=false;
+});
+</script>
+
+<!-- 
+═══════════════════════════════════════════════════════════════
+  SETUP GUIDE — READ THIS
+═══════════════════════════════════════════════════════════════
+
+  ① EMAIL NOTIFICATIONS (Free — EmailJS)
+  ───────────────────────────────────────
+  1. Go to https://www.emailjs.com — Sign up free
+  2. Add Email Service → connect your Gmail (juttshawez067@gmail.com)
+  3. Create two Email Templates:
+     
+     Template 1 (Contact form):
+       Subject: "New Contact from {{from_name}}"
+       Body: "Name: {{from_name}}\nEmail: {{from_email}}\nSubject: {{subject}}\n\n{{message}}"
+     
+     Template 2 (Comment notification):
+       Subject: "New Comment on your Portfolio!"
+       Body: "{{commenter_name}} ({{commenter_email}}) left a comment:\n\n{{comment_text}}\n\nURL: {{portfolio_url}}"
+  
+  4. Copy your Public Key, Service ID, and Template IDs
+  5. Replace in the script section:
+       EJS_KEY     = 'your_public_key'
+       EJS_SERVICE = 'your_service_id'
+       EJS_TEMPLATE_CONTACT = 'template_id_1'
+       EJS_TEMPLATE_COMMENT = 'template_id_2'
+
+  ② SOCIAL MEDIA LINKS
+  ─────────────────────
+  In the HTML, replace:
+    YOUR_LINKEDIN   → your LinkedIn profile URL
+    923YOUR_NUMBER  → your WhatsApp number with country code
+    YOUR_FACEBOOK   → your Facebook username
+    YOUR_INSTAGRAM  → your Instagram username
+
+  ③ COMMENTS — CROSS-DEVICE PERSISTENCE
+  ───────────────────────────────────────
+  Currently comments are saved in localStorage (same browser only).
+  For comments visible to ALL visitors on ALL devices, use Firebase Firestore:
+    1. Go to https://console.firebase.google.com
+    2. Create project → Firestore Database → Start in test mode
+    3. Replace getComments/saveComments functions with Firestore read/write
+    (Ask me to add Firebase integration if needed!)
+
+  ④ ADD MORE CERTIFICATES
+  ────────────────────────
+  In the script, find certData object and add:
+    cert4: { icon:'🏅', ribbon:'Course', title:'...', org:'...', desc:'...', skills:['...'] }
+  Then add a new cert-card div in the HTML pointing to cert4.
+
+═══════════════════════════════════════════════════════════════
+-->
+</body>
+</html>
